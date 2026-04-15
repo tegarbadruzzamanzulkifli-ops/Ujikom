@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+/* Gunakan awalan --color- agar Tailwind otomatis membuatkan class seperti bg-primary atau text-danger */
+    --color-background: #F0E5D1; /* untuk latar utama (cream lembut) */
+    --color-primary: #F16A37;    /* untuk aksi utama seperti tombol */
+    --color-secondary: #F7E04C;  /* untuk header dan area pencarian */
+    --color-accent: #A3D8FF;     /* untuk seleksi, badge, atau penanda */
+    --color-success: #5DBE9A;    /* untuk status berhasil */
+    --color-danger: #FF5C5C;     /* untuk peringatan atau error */
+
+    /* Template Shadow Neo-Brutalism (X-offset, Y-offset, Blur, Spread, Color) */
+    --shadow-neo: 4px 4px 0px 0px #000000;       /* Shadow standar untuk card/tombol */
+    --shadow-neo-sm: 2px 2px 0px 0px #000000;    /* Shadow kecil untuk efek ditekan/hover */
+    --shadow-neo-lg: 8px 8px 0px 0px #000000;    /* Shadow tebal untuk elemen paling utama */
+}
