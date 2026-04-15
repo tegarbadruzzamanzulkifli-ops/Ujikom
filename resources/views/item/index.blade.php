@@ -27,7 +27,7 @@
                     <p class="text-sm font-medium text-gray-700 font-mono">CRUD untuk Tabel Items</p>
                 </div>
                 <div class="flex gap-2">
-                <a href="#" class="bg-success text-white border-4 border-black px-6 py-3 font-black uppercase tracking-widest text-sm shadow-neo hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none active:bg-orange-700 transition-all cursor-pointer flex items-center space-x-2">
+                <a href="{{ route('lending.export') }}" class="bg-success text-white border-4 border-black px-6 py-3 font-black uppercase tracking-widest text-sm shadow-neo hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none active:bg-orange-700 transition-all cursor-pointer flex items-center space-x-2">
                     <span>Export Excel</span>
                 </a>
 

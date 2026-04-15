@@ -15,7 +15,7 @@ class ReturnedController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $returnedItems = Returned_item::with('item_stock', 'user')->latest()->paginate(5);
+        $returnedItems = Returned_item::with('borrowed_item.item_stock', 'user')->latest()->paginate(5);
         return view('returned.index', compact('user', 'returnedItems'));
     }
 
@@ -23,6 +23,11 @@ class ReturnedController extends Controller
     {
         $user = Auth::user();
         $borrowedItem = Borrowed_item::findOrFail($id);
+
+        $alreadyReturned = Returned_item::where('borrowed_item_id', $borrowedItem->id)->exists();
+        if ($alreadyReturned) {
+            return redirect()->route('lending.staff.index')->with('error', 'Item ini sudah direturn sebelumnya.');
+        }
 
         Returned_item::create([
             'staff_id' => $user->id,

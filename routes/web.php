@@ -30,7 +30,8 @@ Route::get('/', function () {
 Route::get('/login', [AuthController::class, 'showlogin'])->name('showlogin');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    
+Route::get('/dashboard/staff/lending/export', [LendingController::class,'export'])->name('lending.export');
+
 Route::middleware(['role:admin'])->group(function () {
     Route::get('/dashboard/admin', [DashboardController::class,'admin'])->name('dashboard.admin');
     Route::get('/dashboard/category', [CategoryController::class,'index'])->name('category.index');
@@ -67,7 +68,6 @@ Route::middleware(['role:staff'])->group(function () {
     Route::get('/dashboard/staff/lending/create', [LendingController::class,'create'])->name('lending.create');
     Route::post('/dashboard/staff/lending', [LendingController::class,'store'])->name('lending.store');
     Route::delete('/dashboard/staff/lending/{id}', [LendingController::class,'destroy'])->name('lending.destroy');
-    Route::get('/dashboard/staff/{id}/edit', [UserController::class,'editStaff'])->name('staff.edit');
     Route::put('/dashboard/staff/{id}', [UserController::class,'updateStaff'])->name('staff.update');
 
     Route::post('/dashboard/staff/lending/{id}/return', [ReturnedController::class,'return'])->name('lending.return');

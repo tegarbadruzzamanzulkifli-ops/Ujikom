@@ -7,9 +7,13 @@ use Illuminate\Support\Facades\Hash;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\withHeadings;
 use Maatwebsite\Excel\Concerns\withMapping;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class UsersExport implements FromCollection, withHeadings, withMapping
+class UsersExport implements FromCollection, withHeadings, withMapping, WithEvents
 {
+    private $rowCount = 0;
+
     /**
     * @return \Illuminate\Support\Collection
     */
@@ -20,6 +24,7 @@ class UsersExport implements FromCollection, withHeadings, withMapping
 
     public function headings(): array{
         return [
+            'No',
             'Name',
             'Email',
             'Role',
@@ -32,11 +37,25 @@ class UsersExport implements FromCollection, withHeadings, withMapping
         $isDefault = Hash::check(substr($user->email, 0, 4), $user->password);
     
         $password_status = $isDefault ? 'Default Password' : 'Changed Password';
+        
+        $this->rowCount++;
+        
         return [
+            $this->rowCount,
             $user->name,
             $user->email,
             $user->role,
             $password_status
+        ];
+    }
+
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function(AfterSheet $event) {
+                $event->sheet->setCellValue('A1', 'User List');
+                $event->sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+            },
         ];
     }
 }

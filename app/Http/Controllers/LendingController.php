@@ -2,21 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\LendingExport;
 use App\Models\Borrowed_item;
 use App\Models\Item_stock;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class LendingController extends Controller
 {
+    public function export()
+    {
+        return Excel::download(new LendingExport, 'borrowed-and-returned-items.xlsx');
+    }
+
     public function index()
     {
         $user = Auth::user();
-        $lendings = Borrowed_item::with('item_stock', 'user')->latest()->paginate(10);
+        $lendings = Borrowed_item::with('item_stock', 'user')
+            ->whereDoesntHave('returned_items')
+            ->latest()
+            ->paginate(10);
 
         $itemIds = collect($lendings->items())->pluck('item_id')->filter()->unique()->values();
 
         $borrowedTotals = Borrowed_item::selectRaw('item_id, SUM(total_item) as total_borrowed')
+            ->whereDoesntHave('returned_items')
             ->whereIn('item_id', $itemIds)
             ->groupBy('item_id')
             ->pluck('total_borrowed', 'item_id');
@@ -87,14 +98,6 @@ class LendingController extends Controller
         }
 
         return redirect()->route('lending.staff.index')->with('success', 'Data peminjaman berhasil ditambahkan!');
-    }
-
-    public function destroy(Request $request, $id)
-    {
-        $lending = Borrowed_item::findOrFail($id);
-        $lending->delete();
-
-        return redirect()->route('lending.staff.index')->with('success', 'Data peminjaman berhasil dihapus!');
     }
 
 }

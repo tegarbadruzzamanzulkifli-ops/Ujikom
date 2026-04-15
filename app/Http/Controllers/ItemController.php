@@ -15,15 +15,29 @@ class ItemController extends Controller
      */
     public function index()
     {
-        $user =Auth::user();
-        $items = Item_stock::with('category')->latest()->paginate(5);
+        $user = Auth::user();
+        $items = Item_stock::with('category')
+            ->withCount([
+                'borrowed_items as total_borrowed' => function ($query) {
+                    $query->whereDoesntHave('returned_items');
+                }
+            ])
+            ->latest()
+            ->paginate(5);
         return view("item.index", compact("items", "user"));
     }
 
     public function indexStaff()
     {
         $user = Auth::user();
-        $items = Item_stock::with('category')->latest()->paginate(5);
+        $items = Item_stock::with('category')
+            ->withCount([
+                'borrowed_items as total_borrowed' => function ($query) {
+                    $query->whereDoesntHave('returned_items');
+                }
+            ])
+            ->latest()
+            ->paginate(5);
         return view("item.index_staff", compact("items", "user"));
     }
 
@@ -53,11 +67,15 @@ class ItemController extends Controller
     }
 
     public function checkLending($id)
-    {
+    {   
+        $user = Auth::user();
         $item = Item_stock::findOrFail($id);
-        $borrowedItems = Borrowed_item::where('item_id', $id)->with('user')->get();
+        $borrowedItems = Borrowed_item::where('item_id', $id)
+            ->with('user')
+            ->latest()
+            ->paginate(10);
 
-        return view('item.checkLanding', compact('item', 'borrowedItems'));
+        return view('item.checkLending', compact('item', 'borrowedItems', 'user'));
     }
     /**
      * Display the specified resource.
